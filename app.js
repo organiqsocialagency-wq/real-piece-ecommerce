@@ -26,8 +26,9 @@ const selectedColors=new Map();
 const money = value => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(value);
 const $ = selector => document.querySelector(selector);
 const centsMoney = value => money(value/100);
-let welcomeStorage=null;
-try{welcomeStorage=localStorage;}catch{}
+// L’anteprima del benvenuto è dimostrativa: il timer resta in memoria.
+const welcomeStorage=null;
+try{localStorage.removeItem(window.RealPieceWelcome.storageKey);}catch{}
 let welcomeOffer=window.RealPieceWelcome.readOrCreate(welcomeStorage);
 let welcomeWasActive=window.RealPieceWelcome.isActive(welcomeOffer);
 function isWelcomeActive(){return window.RealPieceWelcome.isActive(welcomeOffer);}
@@ -46,8 +47,7 @@ function updateWelcomeOffer(){
   $('#welcome-bar').hidden=!active;
   $('#welcome-ended').hidden=active;
   $('#welcome-offer-price').hidden=!active;
-  $('#welcome-shop').textContent=active?'Ordina ora':'Esplora la collezione';
-  if(active!==welcomeWasActive){
+    if(active!==welcomeWasActive){
     welcomeWasActive=active;
     renderProducts();
     document.querySelectorAll('.detail-copy .welcome-price-note').forEach(el=>el.hidden=!active);
@@ -62,7 +62,8 @@ try{
   const saved=JSON.parse(localStorage.getItem('real-piece-cart')||'[]');
   if(Array.isArray(saved))cart=saved.filter(x=>x&&products.some(p=>p.id===x.id)&&sizes.includes(x.size)&&(x.color===undefined||colorByName(x.color))&&Number.isInteger(x.quantity)&&x.quantity>0&&x.quantity<=20).map(({id,size,color='Nero',quantity})=>({id,size,color,quantity}));
 }catch{}
-function saveCart(){try{localStorage.setItem('real-piece-cart',JSON.stringify(cart));}catch{}$('#cart-count').textContent=cart.reduce((n,x)=>n+x.quantity,0);renderCart();}
+function updateCartView(){$('#cart-count').textContent=cart.reduce((n,x)=>n+x.quantity,0);renderCart();}
+function saveCart(){try{if(cart.length)localStorage.setItem('real-piece-cart',JSON.stringify(cart));else localStorage.removeItem('real-piece-cart');}catch{}updateCartView();}
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2600);}
 function openDialog(id){const d=$(id);if(!d.open)d.showModal();}
 function productVisual(p,mode='card',color=selectedColors.get(p.id)||p.color){
@@ -162,7 +163,7 @@ function showOrderSummary(){
   $('#info-content').innerHTML=`<p class="eyebrow red">ANTEPRIMA DEL TUO ORDINE</p><h2 id="info-title">Il tuo riepilogo.</h2><p>${cart.map(x=>`${products.find(p=>p.id===x.id).name} · ${x.color} · ${x.size} · ${x.quantity} pz`).join('<br>')}</p>${renderOrderCosts(totals)}<p>Consegna stimata in 1–2 settimane dall’ordine.</p><p>Gli acquisti non sono ancora attivi. Nessun ordine è stato inviato e nessun importo è stato addebitato.</p><button class="button button-dark" data-close>Torna al carrello</button>`;
   openDialog('#info-dialog');
 }
-const info={sizes:{title:'La tua vestibilità.',body:'<p>Le misure del petto sono espresse in centimetri. Confrontale con quelle di una maglietta che indossi già per scegliere la taglia.</p><table><thead><tr><th>Taglia</th><th>Petto</th></tr></thead><tbody><tr><td>XS</td><td>44 cm</td></tr><tr><td>S</td><td>47 cm</td></tr><tr><td>M</td><td>50 cm</td></tr><tr><td>L</td><td>53 cm</td></tr><tr><td>XL</td><td>56 cm</td></tr><tr><td>XXL</td><td>59 cm</td></tr><tr><td>3XL</td><td>63 cm</td></tr><tr><td>4XL</td><td>66 cm</td></tr><tr><td>5XL</td><td>71 cm</td></tr></tbody></table>'},shipping:{title:'Spedizioni e resi.',body:'<p>La consegna è stimata in <strong>1–2 settimane dall’ordine</strong>.</p><p>Spedizione gratuita da <strong>50 €</strong> di prodotti, dopo gli sconti. Sotto questa soglia il contributo di spedizione è di <strong>3,70 €</strong>.</p><p>Le condizioni di reso saranno pubblicate prima dell’apertura delle vendite. Questa è un’anteprima dimostrativa: gli acquisti non sono ancora attivi.</p>'},privacy:{title:'La tua privacy.',body:'<p>Questa anteprima non raccoglie dati di pagamento e non invia ordini. Il carrello viene salvato solo nel browser del tuo dispositivo. Puoi svuotarlo rimuovendo i prodotti o cancellando i dati del sito.</p><p>I caratteri sono forniti da Google Fonts. Non sono presenti strumenti di analisi o pubblicità. L’informativa completa del negozio sarà disponibile all’apertura delle vendite.</p>'}};
+const info={sizes:{title:'La tua vestibilità.',body:'<p>Le misure del petto sono espresse in centimetri. Confrontale con quelle di una maglietta che indossi già per scegliere la taglia.</p><table><thead><tr><th>Taglia</th><th>Petto</th></tr></thead><tbody><tr><td>XS</td><td>44 cm</td></tr><tr><td>S</td><td>47 cm</td></tr><tr><td>M</td><td>50 cm</td></tr><tr><td>L</td><td>53 cm</td></tr><tr><td>XL</td><td>56 cm</td></tr><tr><td>XXL</td><td>59 cm</td></tr><tr><td>3XL</td><td>63 cm</td></tr><tr><td>4XL</td><td>66 cm</td></tr><tr><td>5XL</td><td>71 cm</td></tr></tbody></table>'},shipping:{title:'Spedizioni e resi.',body:'<p>La consegna è stimata in <strong>1–2 settimane dall’ordine</strong>.</p><p>Spedizione gratuita da <strong>50 €</strong> di prodotti, dopo gli sconti. Sotto questa soglia il contributo di spedizione è di <strong>3,70 €</strong>.</p><p>Le condizioni di reso saranno pubblicate prima dell’apertura delle vendite. Questa è un’anteprima dimostrativa: gli acquisti non sono ancora attivi.</p>'},privacy:{title:'La tua privacy.',body:'<p>Questa è una demo: non invia ordini e non raccoglie dati di pagamento. Se aggiungi articoli, il carrello memorizza nel browser prodotto, taglia, colore e quantità per ritrovarli alla prossima visita. Rimuovi tutti gli articoli o cancella i dati del sito per eliminarli.</p><p>Il timer del benvenuto è dimostrativo e si azzera quando ricarichi la pagina. I caratteri sono serviti da questo sito; la demo non include strumenti di analisi o pubblicità. I link esterni si aprono solo se li selezioni.</p>'}};
 function showInfo(key){const content=info[key];if(!content)return;delete $('#info-content').dataset.orderSummary;$('#info-content').innerHTML=`<p class="eyebrow red">REAL PIECE / INFORMAZIONI</p><h2 id="info-title">${content.title}</h2>${content.body}`;openDialog('#info-dialog');}
 document.addEventListener('click',e=>{const viewButton=e.target.closest('[data-gallery-view]');if(viewButton)setProductGalleryView(viewButton.dataset.galleryView);const galleryButton=e.target.closest('[data-gallery-index]');if(galleryButton)setProductGalleryView('photo',Number(galleryButton.dataset.galleryIndex));const product=e.target.closest('[data-product]');if(product)showProduct(product.dataset.product);const close=e.target.closest('[data-close]');if(close)close.closest('dialog').close();const filter=e.target.closest('[data-filter]');if(filter)setCategory(filter.dataset.filter);const catLink=e.target.closest('[data-category]');if(catLink)setCategory(catLink.dataset.category);const infoLink=e.target.closest('[data-info]');if(infoLink)showInfo(infoLink.dataset.info);const qty=e.target.closest('[data-quantity]');if(qty){const row=cart[Number(qty.dataset.quantity)];if(row)row.quantity=Math.max(1,Math.min(20,row.quantity+Number(qty.dataset.delta)));saveCart();}const remove=e.target.closest('[data-remove]');if(remove){cart.splice(Number(remove.dataset.remove),1);saveCart();}if(e.target.closest('#continue-shopping')){$('#cart-dialog').close();$('#collezione').scrollIntoView();}if(e.target.closest('#reset-filters')){$('#search').value='';setCategory('all');}if(e.target.closest('#checkout'))showOrderSummary();if(e.target.closest('#welcome-open'))showWelcomeOffer();if(e.target.closest('#welcome-shop')){$('#welcome-dialog').close();$('#collezione').scrollIntoView();}if(e.target.closest('#card-nav-content a'))closeCardNav();});
 document.addEventListener('click',e=>{
@@ -225,7 +226,7 @@ function updateCountdown(){
 }
 updateCountdown();
 setInterval(updateCountdown,1000);
-renderProducts();saveCart();updateWelcomeOffer();
+renderProducts();updateCartView();updateWelcomeOffer();
 setInterval(updateWelcomeOffer,1000);
 document.addEventListener('visibilitychange',updateWelcomeOffer);
 if(!welcomeOffer.seen&&isWelcomeActive())showWelcomeOffer();

@@ -22,7 +22,7 @@ Design ispirato alla struttura del template [UniClub](https://templatesjungle.co
 
 ## Prezzi, benvenuto e spedizione dimostrativi
 
-Ogni maglia costa 35 €. Alla prima visita della promozione compare un benvenuto chiaramente dimostrativo: 10 € in meno per ogni capo per 10 minuti. La scadenza è salvata localmente e non ricomincia con il ricaricamento; senza storage resta valida nella sessione corrente. Non è una verifica del primo ordine reale.
+Ogni maglia costa 35 €. Alla prima visita della promozione compare un benvenuto chiaramente dimostrativo: 10 € in meno per ogni capo per 10 minuti. La scadenza resta in memoria durante la navigazione e riparte a ogni ricaricamento; non scrive più sul dispositivo. Non è una verifica del primo ordine reale.
 
 La spedizione è gratuita da 50 € di prodotti **dopo gli sconti**; altrimenti costa 3,70 €. Il riepilogo e il carrello condividono il calcolo in centesimi. La barra mostra il progresso verso i 50 €; la ripartizione dimostrativa è 78% Real Piece / 22% cliente sotto soglia, 100% / 0% sopra soglia. Consegna stimata: 1–2 settimane dall’ordine.
 
@@ -33,3 +33,7 @@ La hero usa una comparsa AnimatedContent con fade, salita di 64 px e ingresso pr
 Tutte le recensioni usano lo stile della lettera su carta antica approvato: carta e sigillo RP in ceralacca sono due elementi decorativi riutilizzabili generati con imagegen. Testi, stelle e foto originali restano HTML accessibile nella parete, nell’elenco mobile e nella lettura completa.
 
 Tre lettere per Great Era / Roger, Trafalgar 46 e Real Pulp raccolgono cinque foto del prodotto senza voti o testimonianze attribuite. Le foto indossate sono ritagliate prima della pubblicazione; la parete, l’elenco e la vista a schermo intero usano i file pubblici privi dei volti.
+
+## Dati dell’anteprima
+
+L’anteprima non invia ordini. Il carrello usa `real-piece-cart` solo per conservare le selezioni dell’utente sul dispositivo e rimuove la chiave quando l’utente lo svuota. Il timer dell’offerta è solo in memoria; il vecchio `real-piece-welcome-v1` viene rimosso. I font locali, le licenze e le fonti sono in `assets/fonts/`. Prima di rendere operativo lo shop, completare l’informativa con titolare e contatti verificati, conservazione e fornitori effettivi della vendita, inclusi hosting, log e trasmissione dei dati.
